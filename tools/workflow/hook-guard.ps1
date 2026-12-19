@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("codex", "antigravity", "claude", "cursor")]
+    [ValidateSet("codex", "antigravity", "claude", "cursor", "pi")]
     [string]$Platform,
 
     [Parameter(Mandatory = $true)]
@@ -68,6 +68,9 @@ function Extract-Command($payload, [string]$plat) {
         "cursor" {
             if ($payload.command) { return [string]$payload.command }
         }
+        "pi" {
+            if ($payload.command) { return [string]$payload.command }
+        }
         default {
             if ($payload.tool_input -and $payload.tool_input.command) {
                 return [string]$payload.tool_input.command
@@ -106,6 +109,9 @@ function Emit-SessionStart([string]$plat, [string]$message) {
         }
         "cursor" {
             Write-Output "{}"
+        }
+        "pi" {
+            Write-Output (@{ context = $message } | ConvertTo-Json -Compress)
         }
     }
     exit 0
@@ -168,6 +174,13 @@ function Emit-PreToolDecision([string]$plat, [string]$decision, [string]$reason)
             if ($reason) {
                 Write-Output $reason
             }
+            exit 0
+        }
+        "pi" {
+            Write-Output (@{
+                decision = $decision
+                reason   = $reason
+            } | ConvertTo-Json -Compress)
             exit 0
         }
     }
@@ -236,7 +249,7 @@ if ($cmd -match '(?i)\bgit\b[^\r\n;|&]*\bclean\b[^\r\n;|&]*\s-[a-z]*f') {
     Emit-PreToolDecision -plat $Platform -decision "deny" -reason "禁止执行 git clean -f 批量删除未跟踪文件。"
 }
 
-if ($cmd -match '(?i)\bgit\b[^\r\n;|&]*\badd\b[^\r\n;|&]*(\s-f\b|\s--force\b)[^\r\n;|&]*(\.agents|\.codex|\.claude|\.cursor|tools[\\/]workflow|AGENTS\.md|CLAUDE\.md)') {
+if ($cmd -match '(?i)\bgit\b[^\r\n;|&]*\badd\b[^\r\n;|&]*(\s-f\b|\s--force\b)[^\r\n;|&]*(\.agents|\.codex|\.claude|\.cursor|\.pi|tools[\\/]workflow|AGENTS\.md|CLAUDE\.md)') {
     Emit-PreToolDecision -plat $Platform -decision "deny" -reason "禁止使用 git add -f 强制暂存被隔离的工作流框架路径。"
 }
 
@@ -261,7 +274,7 @@ if ($cmd -match '(?i)\bgit\b[^\r\n;|&]*\bcommit\b' -and $cmd -notmatch '(?i)(--h
         $leaked = @()
         foreach ($f in $staged) {
             $norm = $f -replace '\\', '/'
-            if ($norm -match '^(\.agents/|\.codex/|\.claude/|\.cursor/|tools/workflow/|AGENTS\.md$|CLAUDE\.md$|src/(.+/)?AGENTS\.md$|prototypes/AGENTS\.md$)') {
+            if ($norm -match '^(\.agents/|\.codex/|\.claude/|\.cursor/|\.pi/|tools/workflow/|AGENTS\.md$|CLAUDE\.md$|src/(.+/)?AGENTS\.md$|prototypes/AGENTS\.md$)') {
                 $leaked += $norm
             }
         }

@@ -22,10 +22,10 @@ $rawPlatforms = @()
 foreach ($p in $Platform) {
     $rawPlatforms += ($p -split ',') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ }
 }
-$valid = @("all", "codex", "antigravity", "claude", "cursor")
+$valid = @("all", "codex", "antigravity", "claude", "cursor", "pi")
 foreach ($p in $rawPlatforms) {
     if ($p -notin $valid) {
-        throw "不支持的平台参数: $p（可选: all, codex, antigravity, claude, cursor）"
+        throw "不支持的平台参数: $p（可选: all, codex, antigravity, claude, cursor, pi）"
     }
 }
 $useAll         = $rawPlatforms -contains "all"
@@ -33,10 +33,11 @@ $useCodex       = $useAll -or ($rawPlatforms -contains "codex")
 $useAntigravity = $useAll -or ($rawPlatforms -contains "antigravity")
 $useClaude      = $useAll -or ($rawPlatforms -contains "claude")
 $useCursor      = $useAll -or ($rawPlatforms -contains "cursor")
+$usePi          = $useAll -or ($rawPlatforms -contains "pi")
 
 Write-Host "=== 安装 Lean-Game-Flow ==="
 Write-Host "目标目录: $Target"
-Write-Host "启用平台: Codex=$useCodex | Antigravity=$useAntigravity | ClaudeCode=$useClaude | Cursor=$useCursor"
+Write-Host "启用平台: Codex=$useCodex | Antigravity=$useAntigravity | ClaudeCode=$useClaude | Cursor=$useCursor | Pi=$usePi"
 
 function Copy-FileSafe([string]$srcRel, [string]$dstRel, [bool]$overwrite = $true) {
     $src = Join-Path $TemplateRoot $srcRel
@@ -81,7 +82,7 @@ foreach ($doc in $workflowDocs) {
 }
 
 # 4. Platform adapters
-if ($useCodex -or $useAntigravity) {
+if ($useCodex -or $useAntigravity -or $usePi) {
     Copy-DirClean ".agents\skills" ".agents\skills"
 }
 
@@ -106,6 +107,10 @@ if ($useCursor) {
     Copy-DirClean ".agents\skills" ".cursor\skills"
 }
 
+if ($usePi) {
+    Copy-FileSafe ".pi\extensions\lean-game-flow.ts" ".pi\extensions\lean-game-flow.ts" $true
+}
+
 # 5. Optional Git isolation via .git/info/exclude (default ON unless -TrackWorkflowInGit)
 $gitDir = Join-Path $Target ".git"
 if ((-not $TrackWorkflowInGit) -and (Test-Path -LiteralPath $gitDir)) {
@@ -127,6 +132,7 @@ $beginMarker
 .codex/
 .claude/
 .cursor/
+.pi/
 tools/workflow/
 AGENTS.md
 CLAUDE.md

@@ -1,6 +1,6 @@
 # Lean-Game-Flow — 项目 AI 协作总规则
 
-本文件是所有 AI 编程工具（Codex / Antigravity / Claude Code / Cursor）的统一行为基线。规则保持简短、刚性、可执行；如有子目录 `AGENTS.md`，以更近目录的规则为补充。
+本文件是所有 AI 编程工具（Codex / Antigravity / Claude Code / Cursor / Pi）的统一行为基线。规则保持简短、刚性、可执行；如有子目录 `AGENTS.md`，以更近目录的规则为补充。
 
 ## 1. 核心工程观（必须遵守）
 

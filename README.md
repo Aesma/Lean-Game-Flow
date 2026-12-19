@@ -1,153 +1,162 @@
+<p align="right">
+  <b>English</b> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
 # Lean-Game-Flow
 
-> **用“薄护栏”替代“厚官僚”——面向独立游戏开发者（尤其适合有工程经验的客户端程序）的轻量化、四端通用 AI 游戏开发工作流。**
+> **Thin guardrails over heavy bureaucracy — a lightweight, five-platform AI coding workflow built for indie game developers (especially experienced client engineers).**
 
-默认适配 **Godot 4.x（GDScript + C#）** 与 Windows PowerShell，也易于直接迁移到 Unity / Unreal。一套核心资产原生支持 **Codex、Antigravity、Claude Code、Cursor** 四个主流 AI 编程环境，零重复维护。
-
----
-
-## 为什么做 Lean-Game-Flow？
-
-许多 AI 游戏开发工作流容易落入两个极端：
-
-- **重型官僚流**（如数十个虚拟角色、几十个 Skill、强门禁瀑布流）：还没写出第一行核心玩法代码，就先产出几 MB 的 GDD、ADR、TR 注册表与反复重跑的评审报告，维护流程和同步文档的耗时远超做游戏本身。
-- **纯 Vibe Coding**：几小时能做出吸引眼球的 Demo，但缺少架构边界、数据驱动和存档契约，一旦系统耦合超过 5 个，很快撞上“Demo 悬崖”，改 A 坏 B 最终烂尾。
-
-**Lean-Game-Flow** 取的是**高杠杆中间解**：
-
-1. **代码起手就干净，范围起手极克制**：AI 写干净解耦代码和写面条代码耗时几乎无差，不再搞“先糊脏原型再推倒重写”。探索期压缩的是**功能范围与外围壳子**（先不做主菜单、设置、多档存档 UI、本地化），核心玩法成立后**原代码无缝长成正式版**。
-2. **薄护栏替代厚审批**：0 个常驻角色扮演总监，用 **1 份 `<120` 行总规则 + 4 个目录红线 + 黄金样板（Golden Example）+ 确定性校验脚本** 把产出牢牢锁在预期内。
-3. **代码与可运行版本是唯一真理源**：历史 GDD / ADR 一律降级为**只读参考库**，不再反向同步多份状态索引；会话状态板 `NEXT.md` 强制覆盖更新且不超过 30 行。
-4. **只做实际游玩可达路径**：逻辑错误直接返回或断言失败，不为不可达边界堆砌防御兜底，审计只查真 Bug、越界依赖、状态机与性能雷点。
-5. **从 Demo 稳步长成可上架完整游戏**：用 1 页 `ROADMAP.md`（M0→M4 五大关）+ 整款游戏只按 4 次的 `milestone` 换挡检查 + 切片 Plan 中的「数据化 / 存档」必答项，把单点开发串成可发布成品。
+Configured out of the box for **Godot 4.x (GDScript + C#)** on Windows PowerShell and easy to adapt for Unity or Unreal. One single source of rules, skills, and guard scripts natively supports **Codex, Antigravity, Claude Code, Cursor, and Pi** with zero duplicated maintenance.
 
 ---
 
-## 四端原生支持（单源零重复）
+## Why Lean-Game-Flow?
 
-| 平台 | 规则入口 | 技能目录 | Hook 配置 | 校验内核 |
+Most AI game-dev workflows fall into one of two failure modes:
+
+- **Heavy Studio Bureaucracy** (dozens of role-playing subagents, 70+ skills, multi-stage document gates): you spend months generating megabytes of GDDs, ADRs, traceability registries, and review reruns before writing a single line of gameplay code. Maintaining the process costs more than building the game.
+- **Pure Vibe Coding**: you get a flashy demo in hours, then slam into the **Demo Cliff** as soon as 5+ systems interact — tangled state, hardcoded numbers everywhere, broken save data, and an unmaintainable codebase.
+
+**Lean-Game-Flow** targets the high-leverage sweet spot:
+
+1. **Clean Code From Line One, Strict Scope Discipline**: Modern AI takes almost the same time to write clean decoupled code as throwaway spaghetti. We drop the outdated "write dirty prototype then rewrite from scratch" dogma. During exploration (`proto`), we cut **scope and outer shells** (no main menu, settings, save UI, or localization), so validated gameplay evolves directly into the shipping game with zero rewrite.
+2. **Thin Guardrails Instead of Heavy Gates**: Zero always-on role-playing directors. Instead, a `<120`-line `AGENTS.md`, 4 directory-level rules, **Golden Examples**, and deterministic PowerShell hooks keep AI output firmly within your architectural expectations.
+3. **Code & Playable Builds Are the Single Source of Truth**: Legacy GDDs and ADRs are frozen as a **read-only reference library** — never reverse-synced across half a dozen metadata tables. The rolling status board (`NEXT.md`) is strictly overwritten and capped at 30 lines.
+4. **Build Only Reachable Gameplay Paths**: On logic errors, return/assert directly instead of stacking defensive fallbacks for impossible edge cases. Audits hunt only real bugs, architectural boundary violations, state-machine defects, and hot-path performance issues.
+5. **Grow Cleanly From Prototype to Shippable Game**: A 1-page `ROADMAP.md` (5 milestones: `M0 → M4`), a `milestone` shift skill used only 4 times across the whole project, and mandatory `Data-Driven` + `Save Impact` lines in every slice plan carry you past the Demo Cliff into content production and release.
+
+---
+
+## Five-Platform Native Support (Single Source of Truth)
+
+| Platform | Rules Entry | Skills Directory | Lifecycle Guard | Shared Guard Core |
 |---|---|---|---|---|
-| **Codex** | `AGENTS.md` + 子目录 `AGENTS.md` | `.agents/skills/`（`$skill`） | `.codex/hooks.json` + `config.toml` | `tools/workflow/hook-guard.ps1` |
-| **Antigravity** | `AGENTS.md` + 子目录 `AGENTS.md` | `.agents/skills/` | `.agents/hooks.json` | `tools/workflow/hook-guard.ps1` |
-| **Claude Code** | `CLAUDE.md`（`@AGENTS.md`） | `.claude/skills/`（自动镜像） | `.claude/settings.json` | `tools/workflow/hook-guard.ps1` |
-| **Cursor** | `AGENTS.md` + `.cursor/rules/*.mdc` | `.cursor/skills/`（自动镜像） | `.cursor/hooks.json` | `tools/workflow/hook-guard.ps1` |
+| **Codex** | `AGENTS.md` + nested `AGENTS.md` | `.agents/skills/` (`$skill`) | `.codex/hooks.json` + `config.toml` | `tools/workflow/hook-guard.ps1` |
+| **Antigravity** | `AGENTS.md` + nested `AGENTS.md` | `.agents/skills/` | `.agents/hooks.json` | `tools/workflow/hook-guard.ps1` |
+| **Claude Code** | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` (mirrored) | `.claude/settings.json` | `tools/workflow/hook-guard.ps1` |
+| **Cursor** | `AGENTS.md` + `.cursor/rules/*.mdc` | `.cursor/skills/` (mirrored) | `.cursor/hooks.json` | `tools/workflow/hook-guard.ps1` |
+| **Pi (`pi-coding-agent`)** | `AGENTS.md` | `.agents/skills/` (native) | `.pi/extensions/lean-game-flow.ts` | `tools/workflow/hook-guard.ps1` |
 
-> **统一校验内核**采用纯 Windows PowerShell 编写，无需 Git Bash 或 `jq`：
-> - **危险命令硬拦截**：阻止 `git push --force / -f`、`git reset --hard`、`git clean -f`、整目录删除 `src/assets/design`、以及 `git add -f` 强行暂存被隔离的工作流文件。
-> - **提交前硬校验**：拦截暂存区中的无效 JSON、拦截被隔离框架路径泄露；在 `slice` 模式下对 `src/gameplay/` 的 UI 越界引用和疑似硬编码核心数值给出提醒。
-> - **人工确认边界**：在 Antigravity / Cursor 上对 `git commit` 与 `git push` 触发人工确认门禁，并在 Codex / Claude Code 上配合总规则严格执行“未经同意不提交/推送”。
-> - **轻量会话恢复**：启动时自动注入当前分支与 ≤30 行的 `docs/workflow/NEXT.md`。
+> **Shared PowerShell Guard Core** (`tools/workflow/hook-guard.ps1`, zero Git Bash or `jq` dependency):
+> - **Hard Deny on Destructive Commands**: Blocks `git push --force / -f`, `git reset --hard`, `git clean -f`, recursive deletion of core folders (`src/assets/design`), and `git add -f` on excluded workflow paths.
+> - **Pre-Commit Mechanical Checks**: Blocks commits with invalid staged JSON or leaked excluded framework paths; in `slice` mode, warns on `src/gameplay/` → UI coupling or obvious hardcoded gameplay constants.
+> - **Human Confirmation Gate**: Triggers interactive confirmation (`force_ask` / `ask` / `ctx.ui.confirm`) on `git commit` and `git push` in Antigravity, Cursor, and Pi, paired with strict explicit-approval rules in `AGENTS.md` for Codex and Claude Code.
+> - **Lightweight Session Resume**: Automatically injects the current Git branch and ≤30-line `docs/workflow/NEXT.md` at session start.
 
 ---
 
-## 核心工作流：7 个 Skill + 5 份极简活文档
+## Core Workflow: 7 Skills + 5 Lean Living Docs
 
-### 7 个核心技能（编辑源：`.agents/skills/`）
+### The 7 Core Skills (Canonical source: `.agents/skills/`)
 
-| 技能 | 使用时机 | 做什么 |
+| Skill | When to Use | What It Does |
 |---|---|---|
-| `init-game` | 从零开新游戏 | 10 分钟立 1 页 `GAME_BRIEF` + `ROADMAP` + 最小可玩核切片 |
-| `adopt-docs` | 接管已有大量文档的老项目 | 冻结旧 `design/` 与 `docs/architecture/` 为只读参考库，抽精炼架构并切出 3~5 天可玩核 |
-| `proto` | M0 核心核探索 | 用干净代码极速做出最小化学反应核，严禁抢跑外围壳子 |
-| `slice` | M1~M4 正式开发 | 小改动直接落地；中大改动先给 **≤20 行 Plan**（含数据化与存档影响），拍板后一次性写完并跑验证 |
-| `milestone` | 跨大关换挡（全周期仅用 4 次） | `M0→M1` 补齐样板/统一存档/单测；`M1→M2` 建内容数据校验与无头数值模拟；`M2→M3` 接外围产品与盲测；`M3→M4` 导出包封板 |
-| `audit` | 按需手动体检 | 独立只读挑刺（越界依赖、Godot 坑、状态机、热路径分配、死代码），严禁拿不可达边界卡进度 |
-| `wrap` | 收工与交付 | 跑 `run-verify.ps1`、覆盖更新 ≤30 行 `NEXT.md`、检查 Git 边界、征得同意后提交推送 |
+| `init-game` | Starting a new game from scratch | Converges a 1-page `GAME_BRIEF`, `ROADMAP`, initial `ARCHITECTURE`, and first playable core-kernel slice in ~10 minutes |
+| `adopt-docs` | Adopting a doc-heavy legacy project | Freezes existing `design/` and `docs/architecture/` as read-only reference, distills lean docs, and slices a 3–5 day playable core kernel |
+| `proto` | `M0` core-loop validation | Builds the minimal playable core with clean code while strictly banning premature outer-shell work (menus, settings, localization) |
+| `slice` | `M1`–`M4` production delivery | Small tweaks execute directly; structural changes align via a **≤20-line plan** (including data config & save impact), then implement + self-verify in one pass |
+| `milestone` | Stage transitions (used ~4× per game) | `M0→M1` hardens golden examples, save entry & tests; `M1→M2` sets up data validation & headless balance simulation; `M2→M3` integrates outer UX & blind playtesting; `M3→M4` runs release audit & standalone export smoke test |
+| `audit` | On-demand skeptical review | Read-only check for layer violations, Godot pitfalls, state-machine bugs, hot-path allocations, and dead code — explicitly bans pedantic nitpicking |
+| `wrap` | End-of-session handoff | Runs `run-verify.ps1`, overwrites `NEXT.md` (≤30 lines), verifies Git delivery boundaries, and asks explicit user approval before commit/push |
 
-### 5 关推进路线（`docs/workflow/ROADMAP.md`）
+### 5-Milestone Progression (`docs/workflow/ROADMAP.md`)
 
 ```text
-M0 核心核验证 (proto, 3~7天)
-   └─► milestone: 清理试错废渣 + 标定黄金样板 + 接入统一存档与首批单测（零推倒重写）
-M1 骨架定桩与单局闭环 (slice, 2~4周)
-   └─► milestone: 核心内容完全数据化 (.tres/JSON) + 内容表校验脚本 + 无头数值模拟
-M2 系统补全与内容量产 (slice, 1~3个月)
-   └─► milestone: 接入主菜单/设置/存档UI/前10分钟引导/本地化 + 陌生人盲测清单
-M3 产品化与外部盲测 (slice, 2~6周)
-   └─► milestone: 全量 audit + 脱离编辑器的真实导出包实机冒烟
-M4 封板与发布 (slice + audit, 1~2周)
+M0 · Core Kernel Validation (proto, 3–7 days)
+   └─► milestone: prune dead experiments + mark golden examples + wire unified save & core tests (no rewrite)
+M1 · Hardened Skeleton & Full Run Loop (slice, 2–4 weeks)
+   └─► milestone: full data-driven content (.tres/JSON) + content validator script + headless balance simulator
+M2 · Systems Completion & Content Production (slice, 1–3 months)
+   └─► milestone: integrate main menu/settings/save UI/onboarding/localization + blind playtest issue list
+M3 · Productization & External Blind Playtesting (slice, 2–6 weeks)
+   └─► milestone: full read-only audit + standalone Windows export build smoke test (outside Godot editor)
+M4 · Release Freeze & Ship (slice + audit, 1–2 weeks)
 ```
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 1. 克隆本模板仓库
+### 1. Clone the Template
 
 ```powershell
 git clone https://github.com/Aesma/Lean-Game-Flow.git
 ```
 
-### 2. 一键安装到你的游戏项目
+### 2. Install Into Your Game Project
 
 ```powershell
-# 场景 A：安装到全新游戏项目（启用全部四端；默认自动写入 .git/info/exclude 隔离框架文件）
+# Scenario A: Install into a new game repo (all 5 platforms; isolates workflow paths via .git/info/exclude by default)
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform all
 
-# 场景 B：从旧工作流（如 ChatGPT-Game-Studios）切换
-# 推荐从 Git 重新 clone 一份干净的游戏仓库，再直接运行 install.ps1（零旧框架残留）
+# Scenario B: Switch from a heavy legacy workflow (e.g., ChatGPT-Game-Studios)
+# Recommended: clone a clean copy of your game repo from Git first, then run install.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGameClean" -Platform all
 
-# 场景 C：只安装指定平台（可选值：all / codex / antigravity / claude / cursor，逗号分隔）
-powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform codex,antigravity
+# Scenario C: Install only specific platforms (choices: all, codex, antigravity, claude, cursor, pi)
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform codex,antigravity,pi
 
-# 场景 D：如果你希望把工作流文件本身也提交进目标仓库（不写 .git/info/exclude）
+# Scenario D: Track workflow files directly in the target Git repository (skip .git/info/exclude)
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform all -TrackWorkflowInGit
 ```
 
-> `install.ps1` 默认**不会覆盖**目标仓库里已有的 `docs/workflow/*.md`（如需强制重置模板，可加 `-ForceDocs`）。
+> By default, `install.ps1` **preserves** existing `docs/workflow/*.md` files in the target repo (pass `-ForceDocs` to overwrite them). If the target repo already tracks a legacy `AGENTS.md` in Git, the installer reminds you how to untrack it (`git rm --cached AGENTS.md`).
 
-### 3. 在任意 AI 工具中开始第一步
+### 3. Run Your First Workflow Skill
 
-- **全新项目**：运行 `init-game`（Codex 用 `$init-game`，Claude Code / Cursor 用 `/init-game` 或直接点名，Antigravity 直接说明使用 `init-game` 技能）。
-- **已有大量文档的老项目**：运行 `adopt-docs`，冻结旧文档并立刻切出最小可玩核。
-- **日常开发**：M0 期间用 `proto`，M1 之后用 `slice`，收工提交用 `wrap`。
+- **New project**: invoke `init-game` (`$init-game` in Codex, `/init-game` in Claude Code/Cursor, or mention `init-game` in Antigravity/Pi).
+- **Existing doc-heavy project**: invoke `adopt-docs` to freeze legacy docs and carve out the minimal playable kernel.
+- **Daily loop**: use `proto` in `M0`, `slice` in `M1`–`M4`, `audit` on demand, and `wrap` before committing.
 
 ---
 
-## 仓库目录结构
+## Repository Structure
 
 ```text
 Lean-Game-Flow/
-├── AGENTS.md                        # 四端统一总规则（<120 行）
-├── CLAUDE.md                        # Claude Code 入口（@AGENTS.md）
-├── install.ps1                      # 一键部署与老项目迁移脚本
+├── AGENTS.md                        # Unified root rules (<120 lines)
+├── CLAUDE.md                        # Claude Code entry (@AGENTS.md)
+├── README.md                        # English README
+├── README.zh-CN.md                  # Simplified Chinese README
+├── install.ps1                      # One-command installer for all 5 platforms
 ├── .agents/
-│   ├── hooks.json                   # Antigravity Hook 配置
-│   └── skills/                      # 7 个核心 Skill 的唯一可编辑源（SSOT）
+│   ├── hooks.json                   # Antigravity lifecycle hooks
+│   └── skills/                      # Canonical source of all 7 skills (SSOT)
 ├── .codex/
-│   ├── config.toml                  # Codex 精简运行配置
-│   └── hooks.json                   # Codex Hook 配置
+│   ├── config.toml                  # Lean Codex runtime defaults
+│   └── hooks.json                   # Codex lifecycle hooks
 ├── .claude/
-│   ├── settings.json                # Claude Code Hook 配置
-│   └── skills/                      # 由 .agents/skills/ 镜像生成
+│   ├── settings.json                # Claude Code hooks
+│   └── skills/                      # Mirrored from .agents/skills/
 ├── .cursor/
-│   ├── hooks.json                   # Cursor beforeShellExecution Hook
-│   ├── rules/*.mdc                  # Cursor 总规则与 Godot 目录规则
-│   └── skills/                      # 由 .agents/skills/ 镜像生成
-├── docs/workflow/                   # 5 份极简活文档模板
+│   ├── hooks.json                   # Cursor beforeShellExecution hook
+│   ├── rules/*.mdc                  # Cursor root & Godot directory rules
+│   └── skills/                      # Mirrored from .agents/skills/
+├── .pi/
+│   └── extensions/lean-game-flow.ts # Zero-dependency Pi extension (before_agent_start + tool_call)
+├── docs/workflow/                   # 5 lean living doc templates
 │   ├── GAME_BRIEF.md
 │   ├── ROADMAP.md
 │   ├── ARCHITECTURE.md
 │   ├── GODOT_GOTCHAS.md
 │   └── NEXT.md
-├── src-rules/                       # 4 份目录级 AGENTS.md（gameplay / core / ui / prototypes）
+├── src-rules/                       # 4 directory-scoped AGENTS.md templates (gameplay/core/ui/prototypes)
 └── tools/workflow/
-    ├── hook-guard.ps1               # 四端共用 Hook 校验内核
-    ├── run-verify.ps1               # 统一验证入口（JSON / dotnet build / 自定义内容校验 / 测试）
-    ├── git-boundary-check.ps1       # 检查 Git 暂存区是否混入被隔离框架路径
-    └── sync-adapters.ps1            # 将 .agents/skills/ 一键镜像到 .claude/ 与 .cursor/
+    ├── hook-guard.ps1               # Unified 5-platform guard core
+    ├── run-verify.ps1               # Unified verifier (JSON / dotnet build / custom content check / tests)
+    ├── git-boundary-check.ps1       # Prevents excluded workflow files from leaking into staged commits
+    └── sync-adapters.ps1            # Mirrors .agents/skills/ -> .claude/skills/ and .cursor/skills/
 ```
 
 ---
 
-## 定制与维护
+## Customization & Maintenance
 
-- **给 AI 追加新红线**：每当 AI 做出一次让你皱眉的预期外行为，直接往 `AGENTS.md` 第 6 节追加 1 行具体禁令，不要堆砌新流程。
-- **修改 Skill**：只编辑 `.agents/skills/<name>/SKILL.md`，改完运行一次同步脚本即可更新 Claude Code 与 Cursor 镜像：
+- **Evolve Your Guardrails**: Whenever an AI makes an unexpected mistake, don't add a new workflow step — append a single 1-line rule to Section 6 of `AGENTS.md`.
+- **Edit Skills in One Place**: Always edit `.agents/skills/<name>/SKILL.md`, then sync the Claude Code and Cursor mirrors:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\tools\workflow\sync-adapters.ps1"
 ```
 
-- **扩展验证逻辑**：进入 M2 内容量产阶段后，只需在游戏项目里新增 `tools/validate-content.ps1`（内容表断链/范围检查）或 `tools/run-tests.ps1`（如 GdUnit4 入口），`tools/workflow/run-verify.ps1` 会自动发现并执行。
+- **Plug In Project Checks**: Once you reach `M1`/`M2`, add `tools/run-tests.ps1` (e.g., GdUnit4) or `tools/validate-content.ps1` (content schema & ID link checks) to your game repo — `tools/workflow/run-verify.ps1` discovers and runs them automatically.
