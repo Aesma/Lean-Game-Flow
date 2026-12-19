@@ -5,8 +5,7 @@
     [string[]]$Platform = @("all"),
 
     [switch]$TrackWorkflowInGit,
-    [switch]$ForceDocs,
-    [switch]$CleanLegacyCGS
+    [switch]$ForceDocs
 )
 
 $ErrorActionPreference = "Stop"
@@ -38,28 +37,6 @@ $useCursor      = $useAll -or ($rawPlatforms -contains "cursor")
 Write-Host "=== 安装 Lean-Game-Flow ==="
 Write-Host "目标目录: $Target"
 Write-Host "启用平台: Codex=$useCodex | Antigravity=$useAntigravity | ClaudeCode=$useClaude | Cursor=$useCursor"
-
-# Optional clean backup of legacy ChatGPT-Game-Studios framework directories
-if ($CleanLegacyCGS) {
-    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-    $backupDir = Join-Path $Target ".legacy-cgs-backup-$stamp"
-    $legacyPaths = @(".agents", ".codex", "CGS Skill Testing Framework", "skill-fix-recommand", "p0-fix-staging", "p1-fix-staging", "worktree-workflow-staging")
-    $moved = 0
-    foreach ($lp in $legacyPaths) {
-        $src = Join-Path $Target $lp
-        if (Test-Path -LiteralPath $src) {
-            if (-not (Test-Path -LiteralPath $backupDir)) {
-                New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
-            }
-            Move-Item -LiteralPath $src -Destination (Join-Path $backupDir $lp) -Force
-            Write-Host "[BACKUP] 已迁移旧框架目录 $lp -> .legacy-cgs-backup-$stamp/"
-            $moved++
-        }
-    }
-    if ($moved -eq 0) {
-        Write-Host "[INFO] 未检测到需要备份的旧框架目录"
-    }
-}
 
 function Copy-FileSafe([string]$srcRel, [string]$dstRel, [bool]$overwrite = $true) {
     $src = Join-Path $TemplateRoot $srcRel
@@ -155,7 +132,6 @@ AGENTS.md
 CLAUDE.md
 src/**/AGENTS.md
 prototypes/AGENTS.md
-.legacy-cgs-backup-*/
 $endMarker
 "@
     if ($existing -match '(?s)# Lean-Game-Flow BEGIN.*?# Lean-Game-Flow END') {
@@ -166,6 +142,11 @@ $endMarker
     }
     [System.IO.File]::WriteAllText($excludeFile, $updated, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "[GIT  ] 已更新 .git/info/exclude（隔离工作流框架文件，保留 docs/workflow/ 供项目跟踪）"
+
+    $trackedAgents = (& git -C $Target ls-files "AGENTS.md")
+    if ($trackedAgents) {
+        Write-Host "[NOTE ] 检测到根 AGENTS.md 已被 Git 跟踪；若希望将其从仓库历史中隔离（保留本地文件），请执行: git rm --cached AGENTS.md"
+    }
 }
 
 Write-Host "=== 安装完成 ==="

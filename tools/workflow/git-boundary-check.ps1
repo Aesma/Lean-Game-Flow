@@ -28,7 +28,7 @@ if (-not $isolationOn) {
     exit 0
 }
 
-$workflowRegex = '^(\.agents/|\.codex/|\.claude/|\.cursor/|tools/workflow/|AGENTS\.md$|CLAUDE\.md$|src/(.+/)?AGENTS\.md$|prototypes/AGENTS\.md$|\.legacy-cgs-backup-)'
+$workflowRegex = '^(\.agents/|\.codex/|\.claude/|\.cursor/|tools/workflow/|AGENTS\.md$|CLAUDE\.md$|src/(.+/)?AGENTS\.md$|prototypes/AGENTS\.md$)'
 
 $stagedRaw = (& git -C $RepoRoot diff --cached --name-only 2>$null)
 $stagedLeaks = @()

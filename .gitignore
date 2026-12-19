@@ -6,6 +6,3 @@ desktop.ini
 *.tmp
 .vscode/
 .idea/
-
-# Local backup folders
-.legacy-cgs-backup-*/

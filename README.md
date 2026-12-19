@@ -84,8 +84,9 @@ git clone https://github.com/Aesma/Lean-Game-Flow.git
 # 场景 A：安装到全新游戏项目（启用全部四端；默认自动写入 .git/info/exclude 隔离框架文件）
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform all
 
-# 场景 B：迁移已有 ChatGPT-Game-Studios 的老项目（自动把旧框架目录安全备份到 .legacy-cgs-backup-*）
-powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyExistingGame" -Platform all -CleanLegacyCGS
+# 场景 B：从旧工作流（如 ChatGPT-Game-Studios）切换
+# 推荐从 Git 重新 clone 一份干净的游戏仓库，再直接运行 install.ps1（零旧框架残留）
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGameClean" -Platform all
 
 # 场景 C：只安装指定平台（可选值：all / codex / antigravity / claude / cursor，逗号分隔）
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\Lean-Game-Flow\install.ps1" -Target "D:\Workspace\MyGame" -Platform codex,antigravity
