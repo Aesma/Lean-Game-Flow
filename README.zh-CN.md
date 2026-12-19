@@ -4,7 +4,7 @@
 
 # Lean-Game-Flow
 
-> **用“薄护栏”替代“厚官僚”——面向独立游戏开发者（尤其适合有工程经验的客户端程序）的轻量化、五端通用 AI 游戏开发工作流。**
+> **用“薄护栏”替代“厚官僚”——面向希望兼顾 AI 开发速度与架构可控性的独立游戏开发者的轻量化、五端通用工作流。**
 
 默认适配 **Godot 4.x（GDScript + C#）** 与 Windows PowerShell，也易于直接迁移到 Unity / Unreal。一套核心资产原生支持 **Codex、Antigravity、Claude Code、Cursor、Pi** 五个主流 AI 编程环境，零重复维护。
 

@@ -4,7 +4,7 @@
 
 # Lean-Game-Flow
 
-> **Thin guardrails over heavy bureaucracy — a lightweight, five-platform AI coding workflow built for indie game developers (especially experienced client engineers).**
+> **Thin guardrails over heavy bureaucracy — a lightweight, five-platform AI coding workflow for indie game developers who want AI-speed iteration without losing architectural control.**
 
 Configured out of the box for **Godot 4.x (GDScript + C#)** on Windows PowerShell and easy to adapt for Unity or Unreal. One single source of rules, skills, and guard scripts natively supports **Codex, Antigravity, Claude Code, Cursor, and Pi** with zero duplicated maintenance.
 
