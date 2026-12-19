@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -NonInteractive -File \"tools/workflow/hook-guard.ps1\" -Platform codex -Event SessionStart",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"$r = git rev-parse --show-toplevel 2>$null; if (-not $r) { $r = (Get-Location).Path }; & (Join-Path $r 'tools/workflow/hook-guard.ps1') -Platform codex -Event SessionStart\"",
+            "timeout": 10,
+            "statusMessage": "加载 Lean-Game-Flow 会话状态"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -NonInteractive -File \"tools/workflow/hook-guard.ps1\" -Platform codex -Event PreToolUse",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"$r = git rev-parse --show-toplevel 2>$null; if (-not $r) { $r = (Get-Location).Path }; & (Join-Path $r 'tools/workflow/hook-guard.ps1') -Platform codex -Event PreToolUse; exit $LASTEXITCODE\"",
+            "timeout": 15,
+            "statusMessage": "执行命令安全与提交校验"
+          }
+        ]
+      }
+    ]
+  }
+}

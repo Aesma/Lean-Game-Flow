@@ -1,0 +1,12 @@
+---
+description: "Godot Core 底座层编码红线（src/core/）"
+globs: ["src/core/**/*"]
+alwaysApply: false
+---
+
+# Core 层规则
+
+- `src/core/` 严禁反向依赖 `src/gameplay/` 或 `src/ui/`。
+- 后台线程 / C# `Task` 只做纯计算，绝不直接操作 Godot SceneTree 节点（回写走主线程 `CallDeferred` / 队列）。
+- 静态 `.tres` / 配置资源默认共享缓存，运行时只读不篡改。
+- 热路径避免每帧临时分配与高频 C#↔GDScript 细粒度跨语言调用。

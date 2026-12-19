@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"tools/workflow/hook-guard.ps1\" -Platform cursor -Event PreToolUse",
+        "timeout": 15
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Lean-Game-Flow — Codex 项目运行配置（极简高吞吐）
+# 模型与推理强度默认继承当前会话，不在此锁死。
+
+approval_policy = "on-request"
+default_permissions = "project-edit"
+
+[features]
+hooks = true
+
+[agents]
+max_threads = 3
+max_depth = 1
+interrupt_message = true
+
+[permissions.project-edit.filesystem]
+":root" = "read"
+glob_scan_max_depth = 6
+
+[permissions.project-edit.filesystem.":workspace_roots"]
+"." = "write"
+"**/.env*" = "deny"
+
+[tui]
+notifications = true
+notification_method = "auto"
+notification_condition = "unfocused"
+status_line = ["context-remaining", "git-branch", "current-dir"]

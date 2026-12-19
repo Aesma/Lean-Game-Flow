@@ -1,0 +1,24 @@
+{
+  "lean-game-flow": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"../tools/workflow/hook-guard.ps1\" -Platform antigravity -Event SessionStart",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"../tools/workflow/hook-guard.ps1\" -Platform antigravity -Event PreToolUse",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

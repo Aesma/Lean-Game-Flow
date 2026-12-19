@@ -1,0 +1,13 @@
+---
+description: "Godot Gameplay 层编码红线（src/gameplay/）"
+globs: ["src/gameplay/**/*"]
+alwaysApply: false
+---
+
+# Gameplay 层规则
+
+- 核心玩法规则、数值计算与状态流转与 Godot 表现/UI 节点分离。
+- 严禁直接引用 `src/ui/` 节点，对外通信一律通过信号或只读快照。
+- 玩法核心参数放到轻量配置资源（`.tres` / JSON）或集中配置对象，不散落硬编码。
+- 移动与计时一律基于 `delta` 或固定逻辑步长；多状态对象使用显式状态机。
+- 新增玩法模块前优先参照 `docs/workflow/ARCHITECTURE.md` 中的黄金样板。

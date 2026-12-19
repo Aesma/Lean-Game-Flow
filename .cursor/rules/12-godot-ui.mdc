@@ -1,0 +1,12 @@
+---
+description: "Godot UI 表现层编码红线（src/ui/）"
+globs: ["src/ui/**/*"]
+alwaysApply: false
+---
+
+# UI 层规则
+
+- UI 绝不持有权威业务状态：只读取只读快照展示，并通过命令/信号通知业务层。
+- 纯装饰容器设 `MOUSE_FILTER_IGNORE` 避免拦截地图点击；文本输入焦点期间防误触发玩法快捷键。
+- 暂停态下不能只靠 `get_tree().paused = true` 拦住 UI 回调写入，需由业务入口显式校验。
+- `M0`（`proto`）阶段只写极简调试面板，主菜单/设置/多档存档 UI 等留到 `M3`。

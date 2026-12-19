@@ -1,0 +1,15 @@
+---
+description: "Lean-Game-Flow 总控入口与核心开发红线"
+alwaysApply: true
+---
+
+# Lean-Game-Flow（Cursor 总规则）
+
+开始任何开发任务前，遵循根目录 `AGENTS.md` 并先读取 `docs/workflow/NEXT.md`（确认当前模式 `proto` 或 `slice` 与当前里程碑 `M0`~`M4`）。
+
+核心铁律速览：
+1. **起手写干净代码，范围起手极克制**：逻辑与 Godot 表现分离、状态归属唯一、简单配置外置，但绝不提前造通用框架或抢跑外围壳子。
+2. **只做实际游玩可达路径**：逻辑错误直接返回或断言，不做不可达边界的冗余兜底；历史设计文档只读不改。
+3. **中大改动先给 ≤20 行 Plan**（含改动文件、核心接口、数据化、存档影响、验证方式），用户拍板后一次性写完并跑 `tools/workflow/run-verify.ps1`。
+4. **Git 人工确认**：未经用户明确同意不执行 `git commit` / `git push`。
+5. 7 个工作流技能已镜像在 `.cursor/skills/`（`init-game` / `adopt-docs` / `proto` / `slice` / `milestone` / `audit` / `wrap`）。
